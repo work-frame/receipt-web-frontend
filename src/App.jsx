@@ -1,14 +1,24 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 import UploadZone from "./components/UploadZone";
 import ReceiptCard from "./components/ReceiptCard";
 import DownloadButton from "./components/DownloadButton";
+
+const BACKEND_URL = "https://receipt-web-backend.onrender.com";
 
 export default function App() {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState(null);
   const [file, setFile] = useState(null);
   const [error, setError] = useState(null);
+
+  // Keep backend alive — ping every 5 minutes
+  useEffect(() => {
+    const ping = () => axios.get(BACKEND_URL).catch(() => {});
+    ping();
+    const interval = setInterval(ping, 5 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   async function handleFileSelect(selectedFile) {
     setFile(selectedFile);
@@ -21,7 +31,7 @@ export default function App() {
       formData.append("file", selectedFile);
 
       const response = await axios.post(
-        "https://receipt-web-backend.onrender.com/extract",
+        `${BACKEND_URL}/extract`,
         formData
       );
 
